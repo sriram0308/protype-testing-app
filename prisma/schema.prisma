@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         String      @id @default(cuid())
+  name       String
+  email      String      @unique
+  password   String
+  role       String      @default("TESTER") // FOUNDER or TESTER
+  createdAt  DateTime    @default(now())
+  prototypes Prototype[]
+  feedbacks  Feedback[]
+  visits     Visit[]
+}
+
+model Prototype {
+  id           String       @id @default(cuid())
+  title        String
+  description  String
+  prototypeUrl String       @default("")
+  status       String       @default("DRAFT") // DRAFT or PUBLISHED
+  userId       String
+  createdAt    DateTime     @default(now())
+  user         User         @relation(fields: [userId], references: [id])
+  screenshots  Screenshot[]
+  tags         Tag[]
+  feedbacks    Feedback[]
+  visits       Visit[]
+}
+
+model Screenshot {
+  id          String    @id @default(cuid())
+  url         String
+  prototypeId String
+  prototype   Prototype @relation(fields: [prototypeId], references: [id], onDelete: Cascade)
+}
+
+model Tag {
+  id          String    @id @default(cuid())
+  name        String
+  prototypeId String
+  prototype   Prototype @relation(fields: [prototypeId], references: [id], onDelete: Cascade)
+}
+
+model Feedback {
+  id             String    @id @default(cuid())
+  rating         Int
+  comment        String
+  usabilityScore Int       @default(3)
+  suggestions    String    @default("")
+  prototypeId    String
+  userId         String
+  createdAt      DateTime  @default(now())
+  prototype      Prototype @relation(fields: [prototypeId], references: [id], onDelete: Cascade)
+  user           User      @relation(fields: [userId], references: [id])
+}
+
+model Visit {
+  id          String    @id @default(cuid())
+  prototypeId String
+  userId      String?
+  timestamp   DateTime  @default(now())
+  prototype   Prototype @relation(fields: [prototypeId], references: [id], onDelete: Cascade)
+  user        User?     @relation(fields: [userId], references: [id])
+}
